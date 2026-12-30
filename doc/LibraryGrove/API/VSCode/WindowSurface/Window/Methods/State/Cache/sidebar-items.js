@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["ActiveTextEditor","ActiveTextEditorAsync","PrimeActiveTextEditor","PrimeVisibleTextEditors","VisibleTextEditors","VisibleTextEditorsAsync"]};

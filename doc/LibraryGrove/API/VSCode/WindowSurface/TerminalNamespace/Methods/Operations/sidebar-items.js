@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Hide","LocalTerminals","SendText","Show","Terminals","UpdateLocalTerminal"]};

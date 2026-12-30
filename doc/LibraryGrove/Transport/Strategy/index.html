@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Transport::Strategy: the transport contract for Grove"><title>LibraryGrove::Transport::Strategy - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Strategy</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Strategy</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#transportstrategy-the-transport-contract-for-grove" title="Transport::Strategy: the transport contract for Grove">Transport::Strategy: the transport contract for Grove</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>Transport</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">LibraryGrove</a>::<wbr><a href="../index.html">Transport</a></div><h1>Module <span>Strategy</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/LibraryGrove/Transport/Strategy.rs.html#1-74">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="transportstrategy-the-transport-contract-for-grove"><a class="doc-anchor" href="#transportstrategy-the-transport-contract-for-grove">§</a>Transport::Strategy: the transport contract for Grove</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>TransportStrategy::Trait</code>: <code>connect</code>, <code>send</code>, <code>SendNoResponse</code>, <code>close</code>,
+<code>IsConnected</code> and <code>TransportType</code>, with an associated <code>Error</code> type. <code>send</code>
+and <code>SendNoResponse</code> perform real transport I/O; a strategy never returns
+an empty success without a reply.</li>
+<li><code>TransportState::Enum</code>: the lifecycle states <code>Disconnected</code>, <code>Connecting</code>,
+<code>Connected</code>, <code>SendPending</code>, <code>Reply</code>, <code>Error</code> and <code>Closed</code>; <code>Display</code>
+prints their lower-case names and <code>IsUsable</code> accepts <code>Connected</code>, <code>Reply</code>
+and <code>Error</code> as states from which a send may start.</li>
+<li><code>TransportType::Enum</code>: the <code>gRPC</code>, <code>IPC</code>, <code>WASM</code>, <code>WebSocket</code> and
+<code>Unknown</code> variants; <code>Display</code> prints <code>grpc</code>, <code>ipc</code>, <code>wasm</code>, <code>websocket</code> or
+<code>unknown</code>; <code>FromStr</code> accepts <code>grpc</code>, <code>ipc</code>, <code>wasm</code>, <code>websocket</code> and <code>ws</code>
+and refuses anything else (mechanism: <code>Result</code>).</li>
+<li><code>Transport::Enum</code>: the enum wrapping the four strategy implementations;
+<code>TransportType</code>, <code>connect</code>, <code>send</code>, <code>SendNoResponse</code>, <code>close</code> and
+<code>IsConnected</code> delegate to the wrapped transport, and the <code>As*</code> accessors
+return the matching variant or <code>None</code>. <code>Default</code> builds a gRPC transport
+at <code>127.0.0.1:50050</code> (falling back to <code>0.0.0.0:50050</code>) when the <code>grpc</code>
+feature is enabled; without that feature it builds the platform IPC
+transport.</li>
+<li><code>TransportMessage::Struct</code>: <code>new</code> assigns a UUID and Unix timestamp,
+<code>ToBytes</code> and <code>FromBytes</code> serialize through JSON; <code>TransportStats::Struct</code>
+records sent, received and error counts and the running average latency.</li>
+<li><code>Request::RequestCorrelationID::Fn(Request)</code> and
+<code>Request::RequestMethod::Fn(Request)</code>: read the JSON correlation id and
+<code>method</code> fields used by the gRPC and IPC transports; the correlation id
+falls back to a fresh UUID and the method to <code>transport:send</code>.</li>
+<li>Refuses an unknown transport name in <code>TransportType::FromStr</code> (mechanism:
+<code>Result</code>), and every delegated call returns <code>anyhow::Result</code> with the
+variant’s error context (mechanism: <code>Try_Anyhow</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li><code>Transport</code> does not expose an accessor for the WebSocket variant.</li>
+<li><code>Transport::Default</code> panics if both gRPC constructors fail (mechanism:
+<code>expect</code>), which the current constructor never does.</li>
+<li>Without the <code>grpc</code> feature, <code>Transport::Default</code> panics if the platform
+has no IPC transport (mechanism: <code>expect</code>).</li>
+<li><code>TransportStats::RecordSent</code> updates the average latency with an integer
+running average; it does not track a histogram.</li>
+<li>Nothing at this level: declaration file; each child owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Request</code>: <code>RequestCorrelationID</code>, <code>RequestMethod</code>.</li>
+<li><code>Transport</code>: the union enum, its accessors, lifecycle, operations and
+trait impls.</li>
+<li><code>TransportMessage</code>: the message struct and its constructors/codecs.</li>
+<li><code>TransportState</code>: the lifecycle enum and its helpers.</li>
+<li><code>TransportStats</code>: the statistics struct and its recorders.</li>
+<li><code>TransportStrategy</code>: the transport trait.</li>
+<li><code>TransportType</code>: the kind enum and its <code>Display</code>/<code>FromStr</code> impls.</li>
+<li><code>Test</code>: the strategy tests.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Request/index.html" title="mod LibraryGrove::Transport::Strategy::Request">Request</a></dt><dd>Transport::Strategy::Request: request field helpers</dd><dt><a class="mod" href="Transport/index.html" title="mod LibraryGrove::Transport::Strategy::Transport">Transport</a></dt><dd>Transport::Strategy::Transport: the transport union</dd><dt><a class="mod" href="TransportMessage/index.html" title="mod LibraryGrove::Transport::Strategy::TransportMessage">Transport<wbr>Message</a></dt><dd>Transport::Strategy::TransportMessage: transport message wrapper</dd><dt><a class="mod" href="TransportState/index.html" title="mod LibraryGrove::Transport::Strategy::TransportState">Transport<wbr>State</a></dt><dd>Transport::Strategy::TransportState: transport lifecycle state</dd><dt><a class="mod" href="TransportStats/index.html" title="mod LibraryGrove::Transport::Strategy::TransportStats">Transport<wbr>Stats</a></dt><dd>Transport::Strategy::TransportStats: transport statistics</dd><dt><a class="mod" href="TransportStrategy/index.html" title="mod LibraryGrove::Transport::Strategy::TransportStrategy">Transport<wbr>Strategy</a></dt><dd>Transport::Strategy::TransportStrategy: the transport contract</dd><dt><a class="mod" href="TransportType/index.html" title="mod LibraryGrove::Transport::Strategy::TransportType">Transport<wbr>Type</a></dt><dd>Transport::Strategy::TransportType: transport kind enumeration</dd></dl></section></div></main></body></html>

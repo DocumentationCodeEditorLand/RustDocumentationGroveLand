@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Transport: communication strategies for Grove"><title>LibraryGrove::Transport - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Transport</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Transport</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#transport-communication-strategies-for-grove" title="Transport: communication strategies for Grove">Transport: communication strategies for Grove</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate Library<wbr>Grove</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">LibraryGrove</a></div><h1>Module <span>Transport</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/LibraryGrove/Transport.rs.html#1-52">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="transport-communication-strategies-for-grove"><a class="doc-anchor" href="#transport-communication-strategies-for-grove">§</a>Transport: communication strategies for Grove</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li>Declares the category modules <code>Channel</code> (<code>gRPCTransport</code>, <code>IPCTransport</code>,
+<code>WASMTransport</code> and, under the <code>websocket</code> feature, <code>MistTransport</code>),
+<code>Factory</code> (<code>CreateDefaultTransport</code>, <code>CreategRPCTransport</code>,
+<code>CreateIPCTransport</code>, <code>CreateWebSocketTransport</code>, <code>CreateWASMTransport</code>),
+<code>Limit</code> (<code>DefaultConnectionTimeoutMilliseconds</code>,
+<code>DefaultRequestTimeoutMilliseconds</code>) and <code>TransportConfig</code>; keeps
+<code>Strategy</code> at this level.</li>
+<li><code>Limit::DefaultConnectionTimeoutMilliseconds::Const: u64 = 5000</code> and
+<code>Limit::DefaultRequestTimeoutMilliseconds::Const: u64 = 30000</code>: the
+default connect and request timeouts.</li>
+<li><code>TransportConfig::Struct</code>: timeout, retry and keepalive settings;
+<code>Default</code> installs the two timeout constants, 3 retries, a 1 s retry delay
+and a 30 s keepalive, and each <code>With*</code> method sets one field and returns
+<code>self</code>.</li>
+<li><code>Factory::CreateDefaultTransport::Fn() -&gt; Strategy::Transport</code>: the
+default gRPC transport.</li>
+<li><code>Factory::CreategRPCTransport::Fn(Address: &amp;str) -&gt; Result&lt;Strategy::Transport&gt;</code>: builds a gRPC transport for <code>Address</code>.</li>
+<li><code>Factory::CreateIPCTransport::Fn() -&gt; Result&lt;Strategy::Transport&gt;</code>: builds
+an IPC transport at the platform default socket or pipe.</li>
+<li><code>Factory::CreateWebSocketTransport::Fn(Address: &amp;str) -&gt; Result&lt;Strategy::Transport&gt;</code> (feature <code>websocket</code>): builds an unconnected
+Mist transport.</li>
+<li><code>Factory::CreateWASMTransport::Fn(EnableWASI: bool, MemoryLimitMegabytes: u64, MaxExecutionTimeMilliseconds: u64) -&gt; Result&lt;Strategy::Transport&gt;</code>:
+async; builds a WASM transport on the ambient reactor.</li>
+<li>Refuses a transport construction the child constructor rejects (mechanism:
+<code>Result</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Does not connect any transport it creates; the Mist transport must be
+connected with <code>.connect().await</code> before use.</li>
+<li>Without the <code>websocket</code> feature, <code>Channel::MistTransport</code> and
+<code>Factory::CreateWebSocketTransport::Fn</code> do not exist.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Channel/index.html" title="mod LibraryGrove::Transport::Channel">Channel</a></dt><dd>Transport::Channel: the concrete transport channels</dd><dt><a class="mod" href="Factory/index.html" title="mod LibraryGrove::Transport::Factory">Factory</a></dt><dd>Transport::Factory: the transport constructors</dd><dt><a class="mod" href="Limit/index.html" title="mod LibraryGrove::Transport::Limit">Limit</a></dt><dd>Transport::Limit: the default transport timeouts</dd><dt><a class="mod" href="Strategy/index.html" title="mod LibraryGrove::Transport::Strategy">Strategy</a></dt><dd>Transport::Strategy: the transport contract for Grove</dd><dt><a class="mod" href="TransportConfig/index.html" title="mod LibraryGrove::Transport::TransportConfig">Transport<wbr>Config</a></dt><dd>Transport::TransportConfig: timeout, retry and keepalive settings</dd></dl></section></div></main></body></html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="VSCode::WorkspaceSurface::Workspace: the `vscode.workspace` surface"><title>LibraryGrove::API::VSCode::WorkspaceSurface::Workspace - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Workspace</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Workspace</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#vscodeworkspacesurfaceworkspace-the-vscodeworkspace-surface" title="VSCode::WorkspaceSurface::Workspace: the `vscode.workspace` surface">VSCode::WorkspaceSurface::Workspace: the <code>vscode.workspace</code> surface</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>API::<wbr>VSCode::<wbr>Workspace<wbr>Surface</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../../index.html">LibraryGrove</a>::<wbr><a href="../../../index.html">API</a>::<wbr><a href="../../index.html">VSCode</a>::<wbr><a href="../index.html">WorkspaceSurface</a></div><h1>Module <span>Workspace</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../../src/LibraryGrove/API/VSCode/WorkspaceSurface/Workspace.rs.html#1-137">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="vscodeworkspacesurfaceworkspace-the-vscodeworkspace-surface"><a class="doc-anchor" href="#vscodeworkspacesurfaceworkspace-the-vscodeworkspace-surface">§</a>VSCode::WorkspaceSurface::Workspace: the <code>vscode.workspace</code> surface</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Methods::Construction::{New, NewWithTransport}</code>: build a namespace with
+an optional Mountain transport.</li>
+<li><code>Methods::State::Folders::WorkspaceFolders() -&gt; Vec&lt;WorkspaceFolder&gt;</code>:
+returns the cached folders (empty until <code>WorkspaceFoldersAsync</code> or <code>Prime</code>
+fills them).</li>
+<li><code>WorkspaceFoldersAsync() -&gt; Vec&lt;WorkspaceFolder&gt;</code>: sends
+<code>workspaces:getFolders</code>, stores the parsed folders in the cache and
+returns them; an empty list on missing transport, serialization, transport
+or parse failure.</li>
+<li><code>Prime(&lt;Folders&gt;)</code>: stores folders in the cache for the sync accessor.</li>
+<li><code>Methods::State::Registry::GetConfiguration(&lt;Section&gt;) -&gt; WorkspaceConfiguration</code>: returns a configuration handle sharing the
+transport.</li>
+<li><code>fs</code>: the <code>workspace.fs</code> namespace sharing the transport; see
+<code>WorkspaceFS</code> for the read/write/stat/directory/delete/rename/copy
+contract.</li>
+<li><code>Methods::Content::Encoding::{Encode(&lt;Content&gt;, &lt;Options&gt;) -&gt; Result&lt;Vec&lt;u8&gt;, String&gt;, Decode(&lt;Content&gt;, &lt;Options&gt;) -&gt; Result&lt;String, String&gt;}</code>: round-trip <code>workspace:encode</code> / <code>workspace:decode</code> when a
+transport is wired and fall back to a full local codec when no transport
+or no usable reply exists. The local codec honours <code>utf8</code>, <code>utf16le</code>,
+<code>utf16be</code>, <code>base64</code>, <code>hex</code>, <code>ascii</code>, <code>latin1</code> and <code>binary</code> (read from an
+<code>encoding</code> string in the options object or a bare string option); an
+unknown encoding is an explicit error, never a silent UTF-8 fallback.</li>
+<li><code>Methods::Content::Edits::FindFiles(&lt;Include&gt;, &lt;Exclude&gt;) -&gt; Result&lt;Vec&lt;String&gt;, String&gt;</code>: sends <code>workspace:findFiles</code> and parses the
+file list; an empty list when no transport is wired or the reply is not a
+list.</li>
+<li><code>Methods::Content::Documents::OpenTextDocument(&lt;URI&gt;) -&gt; Result&lt;Option&lt;String&gt;, String&gt;</code>: sends <code>workspace:openTextDocument</code> and
+parses the returned URI; when the host has no handler it checks the cached
+documents and <code>file:stat</code> (through <code>workspace.fs</code>) before answering
+<code>None</code>.</li>
+<li><code>Methods::Path::AsRelativePath(&lt;Path&gt;) -&gt; String</code>: returns <code>Path</code> relative
+to the first cached workspace folder root that prefixes it, else <code>Path</code>
+unchanged.</li>
+<li><code>Methods::Content::Edits::{ApplyEdit, Save, SaveAll, SaveAs}</code>,
+<code>Methods::Content::Documents::OpenNotebookDocument</code> and
+<code>Methods::State::Folders::UpdateWorkspaceFolders</code>: forward their matching
+<code>workspace:*</code> request to Mountain; <code>Save</code>/<code>SaveAll</code> are notifications that
+also mark matching cached documents clean, <code>ApplyEdit</code> reports an explicit
+<code>error</code> field when the host has no handler, <code>SaveAs</code> falls back to saving
+the cached document under the same URI, <code>OpenNotebookDocument</code> falls back
+to a local <code>{ uri }</code> descriptor and <code>UpdateWorkspaceFolders</code> applies the
+start/delete/added delta to the local folder cache when the host has no
+handler.</li>
+<li><code>Methods::Content::Documents::{TextDocuments}</code> and
+<code>Methods::State::Registry::ActiveRegistrationCount</code> read the cache /
+provider store; <code>PrimeTextDocuments</code> fills the document cache.</li>
+<li><code>GetWorkspaceFolder</code>, <code>Name</code>, <code>RootPath</code>, <code>WorkspaceFile</code> and <code>IsTrusted</code>
+derive their answers from the folder cache or the environment.</li>
+<li><code>Methods::State::Registration::Register*</code> and <code>Methods::Events::*::OnDid*</code>
+methods insert into the namespace’s provider store, forward the
+registration to Mountain when wired, and return a <code>Disposable</code> that
+removes and forwards the unregistration.</li>
+<li><code>MUST</code> return an empty list rather than an error when a folder query fails
+(mechanism: <code>G!</code> default and <code>match</code> on <code>send</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li><code>WorkspaceFolders</code> reads only the cache; call <code>WorkspaceFoldersAsync</code> or
+<code>Prime</code> first for live data.</li>
+<li>Logs transport errors without surfacing them.</li>
+<li>Event subscriptions forward registration only; live delivery into a WASM
+guest is owned by <code>Host::Extension::ExtensionHost</code> /
+<code>WASM::Bridge::EventDispatcher</code>, not by this namespace.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Methods</code>: <code>Construction</code>, <code>Content</code>, <code>Events</code>, <code>Path</code>, <code>State</code>.</li>
+<li><code>Support</code>: <code>Encoding</code> codecs.</li>
+<li><code>Test</code>: the workspace tests.</li>
+<li><code>WorkspaceFolder</code>: the folder entry struct.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::API::VSCode::WorkspaceSurface::Workspace::Methods">Methods</a></dt><dd>VSCode::WorkspaceSurface::Workspace::Methods: workspace methods by category</dd><dt><a class="mod" href="Support/index.html" title="mod LibraryGrove::API::VSCode::WorkspaceSurface::Workspace::Support">Support</a></dt><dd>VSCode::WorkspaceSurface::Workspace::Support: shared codecs</dd><dt><a class="mod" href="WorkspaceFolder/index.html" title="mod LibraryGrove::API::VSCode::WorkspaceSurface::Workspace::WorkspaceFolder">Workspace<wbr>Folder</a></dt><dd>VSCode::WorkspaceSurface::Workspace::WorkspaceFolder: workspace folder entry</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::API::VSCode::WorkspaceSurface::Workspace::Struct">Struct</a></dt><dd>Workspace namespace</dd></dl></section></div></main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["AddBreakpoints","Breakpoint_Key","Breakpoints","LocalBreakpoints","RemoveBreakpoints","RemoveLocalBreakpoints","StoreBreakpoints"]};

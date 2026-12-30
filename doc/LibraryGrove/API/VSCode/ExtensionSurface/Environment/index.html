@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="VSCode::ExtensionSurface::Environment: the `vscode.env` surface"><title>LibraryGrove::API::VSCode::ExtensionSurface::Environment - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Environment</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Environment</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#vscodeextensionsurfaceenvironment-the-vscodeenv-surface" title="VSCode::ExtensionSurface::Environment: the `vscode.env` surface">VSCode::ExtensionSurface::Environment: the <code>vscode.env</code> surface</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>API::<wbr>VSCode::<wbr>Extension<wbr>Surface</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../../index.html">LibraryGrove</a>::<wbr><a href="../../../index.html">API</a>::<wbr><a href="../../index.html">VSCode</a>::<wbr><a href="../index.html">ExtensionSurface</a></div><h1>Module <span>Environment</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../../src/LibraryGrove/API/VSCode/ExtensionSurface/Environment.rs.html#1-98">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="vscodeextensionsurfaceenvironment-the-vscodeenv-surface"><a class="doc-anchor" href="#vscodeextensionsurfaceenvironment-the-vscodeenv-surface">§</a>VSCode::ExtensionSurface::Environment: the <code>vscode.env</code> surface</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Methods::Platform::GetEnvVar(&lt;Name&gt;) -&gt; Option&lt;String&gt;</code>: returns the
+process environment value, or <code>None</code> when unset or not valid Unicode.</li>
+<li><code>Methods::Platform::{IsWindows, IsMac, IsLinux} -&gt; bool</code>: report the
+target the binary was compiled for via <code>cfg!</code>.</li>
+<li><code>Methods::Identity::AppName() -&gt; String</code>: returns <code>VSCODE_APP_NAME</code>, else
+<code>"VS Code"</code>.</li>
+<li><code>Methods::Identity::AppRoot() -&gt; Option&lt;String&gt;</code>: returns
+<code>VSCODE_APP_ROOT</code> when set.</li>
+<li><code>Methods::Identity::AppHost() -&gt; String</code>: returns <code>VSCODE_APP_HOST</code>, else
+<code>"desktop"</code>.</li>
+<li><code>Methods::Identity::Language() -&gt; String</code>: returns <code>VSCODE_LANGUAGE</code>, else
+<code>LANG</code>/<code>LC_ALL</code> without its locale suffix, else <code>"en"</code>.</li>
+<li><code>Methods::Identity::{MachineID, SessionID} -&gt; String</code>: return
+<code>VSCODE_MACHINE_ID</code> / <code>VSCODE_SESSION_ID</code> when set; otherwise the machine
+id is a stable 16-hex-digit digest (<code>"grove-&lt;16 hex&gt;"</code>) of the lowercased
+<code>COMPUTERNAME</code>/<code>HOSTNAME</code> (or of <code>"machine"</code> when neither is set) and the
+session id is a fresh per-facade UUID (<code>"grove-&lt;uuid&gt;"</code>). The hostname is
+never returned in clear text.</li>
+<li><code>Methods::Identity::RemoteName() -&gt; Option&lt;String&gt;</code>: returns
+<code>VSCODE_REMOTE_NAME</code> when set.</li>
+<li><code>Methods::Platform::Shell() -&gt; String</code>: returns <code>SHELL</code> (Unix) or
+<code>COMSPEC</code> (Windows), else <code>"sh"</code>.</li>
+<li><code>Methods::Platform::UIKind() -&gt; String</code>: returns <code>VSCODE_UI_KIND</code>, else
+<code>"desktop"</code>.</li>
+<li><code>Methods::Platform::URIScheme() -&gt; String</code>: returns <code>VSCODE_URI_SCHEME</code>,
+else <code>"vscode"</code>.</li>
+<li><code>Methods::Capabilities::LogLevel() -&gt; String</code>: returns <code>VSCODE_LOG_LEVEL</code>,
+else <code>"info"</code>.</li>
+<li><code>Methods::Capabilities::{IsNewAppInstall, IsTelemetryEnabled, IsPortable, IsWeb, IsMobile} -&gt; bool</code>: environment-derived capability flags (<code>true</code>
+only for telemetry by default).</li>
+<li><code>Methods::Construction::NewWithTransport::NewWithTransport(&lt;Transport&gt;) -&gt; Self</code>: builds the namespace with a Mountain transport so the host
+round-trips below are live; <code>Methods::Construction::New::new()</code> leaves it
+unwired.</li>
+<li><code>Methods::Clipboard::ClipboardReadText() -&gt; Result&lt;Option&lt;String&gt;, String&gt;</code>: round-trips <code>nativeHost:readClipboardText</code>; <code>None</code> without a
+transport.</li>
+<li><code>Methods::Clipboard::ClipboardWriteText(&lt;Text&gt;) -&gt; Result&lt;(), String&gt;</code>:
+round-trips <code>nativeHost:writeClipboardText</code>; refuses without a transport.</li>
+<li><code>Methods::External::OpenExternal(&lt;URI&gt;) -&gt; Result&lt;bool, String&gt;</code>:
+round-trips <code>nativeHost:openExternal</code> and reports whether the host
+accepted the open; <code>false</code> without a transport.</li>
+<li><code>Methods::External::AsExternalURI(&lt;URI&gt;) -&gt; Result&lt;String, String&gt;</code>:
+round-trips <code>env:asExternalUri</code> and returns the resolved URI; without a
+transport the URI is returned unchanged (the local no-op VS Code
+specifies).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Reports the compile-time target, not the runtime platform.</li>
+<li>The machine digest uses <code>DefaultHasher</code>, not a cryptographic hash, and is
+stable only for one Rust release: it is a privacy-preserving stable id,
+not a security token. <code>VSCODE_MACHINE_ID</code> overrides it verbatim.</li>
+<li>Does not validate or normalise environment values; <code>AppName</code> reads
+<code>VSCODE_APP_NAME</code> (else <code>"VS Code"</code>), not the configuration service.</li>
+<li>Clipboard and external-URI calls depend entirely on the wired transport;
+without one, read/open report absence rather than touching the local
+system clipboard or shell.</li>
+<li><code>AsExternalURI</code> parses only the common string/object reply shapes; an
+object reply must carry <code>uri</code> or <code>scheme</code>/<code>authority</code>/<code>path</code> fields.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Methods</code>: <code>Capabilities</code>, <code>Clipboard</code>, <code>Construction</code>, <code>External</code>,
+<code>Identity</code>, <code>Platform</code>, <code>Transport</code>.</li>
+<li><code>Default</code>: the <code>Default</code> impl.</li>
+<li><code>Test</code>: the environment tests.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Default/index.html" title="mod LibraryGrove::API::VSCode::ExtensionSurface::Environment::Default">Default</a></dt><dd>VSCode::ExtensionSurface::Environment::Default: default namespace</dd><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::API::VSCode::ExtensionSurface::Environment::Methods">Methods</a></dt><dd>VSCode::ExtensionSurface::Environment::Methods: Environment methods by category</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::API::VSCode::ExtensionSurface::Environment::Struct">Struct</a></dt><dd>Environment namespace</dd></dl></section></div></main></body></html>

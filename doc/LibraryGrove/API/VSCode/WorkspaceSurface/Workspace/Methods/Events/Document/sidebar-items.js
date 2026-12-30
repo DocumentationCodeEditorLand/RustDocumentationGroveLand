@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["OnDidChangeConfiguration","OnDidChangeTextDocument","OnDidCloseTextDocument","OnDidOpenTextDocument","OnDidSaveTextDocument","OnWillSaveTextDocument"]};

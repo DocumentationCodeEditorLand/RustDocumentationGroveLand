@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["IsMobile","IsNewAppInstall","IsPortable","IsTelemetryEnabled","IsWeb","LogLevel"]};

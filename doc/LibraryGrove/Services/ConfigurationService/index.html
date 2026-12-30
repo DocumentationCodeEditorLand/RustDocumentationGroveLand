@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Services::ConfigurationService: configuration for Grove"><title>LibraryGrove::Services::ConfigurationService - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module ConfigurationService</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Configuration<wbr>Service</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#servicesconfigurationservice-configuration-for-grove" title="Services::ConfigurationService: configuration for Grove">Services::ConfigurationService: configuration for Grove</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>Services</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">LibraryGrove</a>::<wbr><a href="../index.html">Services</a></div><h1>Module <span>Configuration<wbr>Service</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/LibraryGrove/Services/ConfigurationService.rs.html#1-104">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="servicesconfigurationservice-configuration-for-grove"><a class="doc-anchor" href="#servicesconfigurationservice-configuration-for-grove">§</a>Services::ConfigurationService: configuration for Grove</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Methods::Construction::New(&lt;ConfigPath&gt;) -&gt; Self</code>: starts empty; an
+optional path is recorded as the <code>Global</code> scope path.</li>
+<li><code>NewWithTransport(&lt;ConfigPath&gt;, &lt;Transport&gt;) -&gt; Self</code>: the same service
+wired to a Mountain transport for <code>GetAsync</code>/<code>SetAsync</code>.</li>
+<li><code>Methods::Transport::GetAsync&lt;&lt;T&gt;&gt;(&lt;Key&gt;) -&gt; Result&lt;T, String&gt;</code> and
+<code>SetAsync(&lt;Key&gt;, &lt;Value&gt;) -&gt; Result&lt;(), String&gt;</code>: forward
+<code>configuration:get</code> / <code>configuration:update</code> through the transport; both
+refuse with <code>Err</code> when no transport is wired.</li>
+<li><code>Methods::Accessors::Get::get(&lt;Key&gt;) -&gt; Option&lt;Value&gt;</code> and
+<code>GetWithDefault(&lt;Key&gt;, &lt;Default&gt;) -&gt; Value</code>: read from the in-memory map.</li>
+<li><code>Methods::Mutation::Set::set(&lt;Key&gt;, &lt;Value&gt;, &lt;Scope&gt;) -&gt; Result&lt;()&gt;</code>:
+inserts with the current timestamp and notifies watchers for that key.</li>
+<li><code>Methods::Files::LoadFromFile(&lt;Path&gt;, &lt;Scope&gt;) -&gt; Result&lt;()&gt;</code>: refuses
+unreadable or unparsable JSON (mechanism: <code>Result</code> with context);
+non-object top-level JSON is ignored.</li>
+<li><code>Methods::Files::SaveToFile(&lt;Path&gt;, &lt;Scope&gt;) -&gt; Result&lt;()&gt;</code>: writes only
+the entries recorded in <code>&lt;Scope&gt;</code> as pretty JSON.</li>
+<li>Refuses an unparsable configuration file when <code>serde_json::from_str</code> fails
+(mechanism: <code>Result</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li><code>LoadFromValue</code> refuses a non-object value with an error.</li>
+<li><code>remove</code> notifies watchers with <code>null</code> when a key was removed; <code>set</code>
+notifies with the new value.</li>
+<li>Watcher callback failures are logged and swallowed, not returned.</li>
+<li><code>GetAsync</code> sends <code>section: null</code>; a sectioned read goes through
+<code>WorkspaceConfiguration</code> instead.</li>
+<li><code>GetConfigPaths</code> reflects scopes recorded by <code>new</code>, <code>LoadFromFile</code> and
+<code>SaveToFile</code>.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Contract</code>: <code>ConfigurationScope</code>, <code>ConfigurationValue</code>,
+<code>ConfigurationWatcherCallback</code>.</li>
+<li><code>Methods</code>: <code>Accessors</code>, <code>Construction</code>, <code>Files</code>, <code>Mutation</code>, <code>Transport</code>,
+<code>Watchers</code>.</li>
+<li><code>Service</code>: the <code>Service</code> trait impl.</li>
+<li><code>Test</code>: the service tests.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Contract/index.html" title="mod LibraryGrove::Services::ConfigurationService::Contract">Contract</a></dt><dd>Services::ConfigurationService::Contract: scope, value and watcher types</dd><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::Services::ConfigurationService::Methods">Methods</a></dt><dd>Services::ConfigurationService::Methods: service methods by category</dd><dt><a class="mod" href="Service/index.html" title="mod LibraryGrove::Services::ConfigurationService::Service">Service</a></dt><dd>Services::ConfigurationService::Service: Service trait implementation</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::Services::ConfigurationService::Struct">Struct</a></dt><dd>Configuration service</dd></dl></section></div></main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["GetLanguages","GetLanguagesAsync","GlobMatch","Match","PrimeLanguages","SetTextDocumentLanguage"]};

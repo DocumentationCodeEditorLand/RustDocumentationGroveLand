@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Activate","Deactivate","PerformActivation","RecordActivation","ShouldActivate","TriggerActivation"]};

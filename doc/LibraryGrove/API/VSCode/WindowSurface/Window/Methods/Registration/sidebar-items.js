@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["RegisterCustomEditorProvider","RegisterCustomEditorProviderWithOptions","RegisterFileDecorationProvider","RegisterTreeDataProvider","RegisterURIHandler","RegisterWebviewPanelSerializer","RegisterWebviewViewProvider"]};

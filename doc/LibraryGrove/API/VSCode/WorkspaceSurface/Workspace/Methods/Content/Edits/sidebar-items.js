@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["ApplyEdit","FindFiles","MarkDocumentsSaved","Save","SaveAll","SaveAs"]};

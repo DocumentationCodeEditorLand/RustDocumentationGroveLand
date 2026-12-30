@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Transport::Channel::gRPCTransport: gRPC over HTTP/2"><title>LibraryGrove::Transport::Channel::gRPCTransport - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module gRPCTransport</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module gRPC<wbr>Transport</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#transportchannelgrpctransport-grpc-over-http2" title="Transport::Channel::gRPCTransport: gRPC over HTTP/2">Transport::Channel::gRPCTransport: gRPC over HTTP/2</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>Transport::<wbr>Channel</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryGrove</a>::<wbr><a href="../../index.html">Transport</a>::<wbr><a href="../index.html">Channel</a></div><h1>Module <span>gRPC<wbr>Transport</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryGrove/Transport/Channel/gRPCTransport.rs.html#1-143">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="transportchannelgrpctransport-grpc-over-http2"><a class="doc-anchor" href="#transportchannelgrpctransport-grpc-over-http2">§</a>Transport::Channel::gRPCTransport: gRPC over HTTP/2</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Methods::Construction::{New, WithConfiguration}</code>: create an unconnected
+transport with an empty tonic channel slot and <code>Disconnected</code> state.</li>
+<li><code>connect</code> moves to <code>Connecting</code>, dials the tonic <code>Endpoint</code> using the
+request and connect timeouts from <code>TransportConfig</code> (keepalive is applied
+only when <code>KeepaliveEnabled</code> is set), stores the channel and moves to
+<code>Connected</code>; a parse or dial failure stores <code>Error</code> and returns
+<code>ConnectionFailed</code>.</li>
+<li><code>send</code> requires a connected transport, moves to <code>SendPending</code>, and issues
+<code>Grove.GroveService/ExtensionAPICall</code> with the raw request bytes in
+<code>APICallRequest.arguments</code>, the JSON <code>method</code> field (default
+<code>transport:send</code>) in <code>api_method</code>, and a correlation id taken from the
+JSON request (<code>correlationID</code>, <code>CorrelationID</code>, <code>correlation_id</code> or
+<code>CorrelationIdentifier</code>) or a fresh UUID. It returns
+<code>APICallResponse.response_data</code> only when the RPC completed, the response
+echoes the same correlation id, and <code>success</code> is true; otherwise it moves
+to <code>Error</code> and returns an explicit <code>gRPCTransportError</code>. It never reports
+an empty success without a reply.</li>
+<li><code>SendNoResponse</code> performs the same RPC, awaits its acknowledgement and
+discards the reply: <code>Proto/Grove.proto</code> has no one-way RPC.</li>
+<li><code>close</code> drops the channel and moves to <code>Closed</code>.</li>
+<li><code>IsConnected()</code> is a relaxed <code>AtomicBool</code> load, never a lock: the trait
+method is synchronous and blocking on a tokio lock panics on a runtime
+thread. <code>Methods::Accessors::State() -&gt; TransportState</code> reports the
+lifecycle state.</li>
+<li>Lifecycle: <code>Disconnected -&gt; Connecting -&gt; Connected -&gt; SendPending -&gt; Reply/Error -&gt; Closed</code>. <code>Reply</code> and <code>Error</code> remain sendable while the
+channel is usable; a connection-level failure clears the channel and
+clears the connected flag.</li>
+<li><code>Methods::Accessors::GetChannel() -&gt; Result&lt;Channel&gt;</code> refuses an
+unconnected transport (mechanism: <code>Result</code> via <code>ok_or_else</code>).</li>
+<li>Refuses endpoint parse or connection failures (<code>ConnectionFailed</code>), a
+disconnected transport (<code>NotConnected</code>), RPC status failures
+(<code>ReceiveFailed</code>), a remote <code>success = false</code> (<code>Error</code>), a correlation id
+mismatch (<code>ReceiveFailed</code>), and request timeouts (<code>Timeout</code>) (mechanism:
+<code>Result</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>The peer must implement the <code>GroveService.ExtensionAPICall</code> RPC; this
+transport does not add a raw-bytes service to <code>Proto/Grove.proto</code>.</li>
+<li><code>APICallRequest.extension_id</code> is left unset: a raw transport request
+carries no extension identity, so the peer must resolve it from
+<code>api_method</code> and <code>arguments</code> if it needs one.</li>
+<li><code>MaximumRetries</code> and <code>RetryDelay</code> are not applied: each request is
+attempted once so a retry cannot duplicate a non-idempotent extension API
+call.</li>
+<li><code>SendNoResponse</code> still waits for the unary RPC acknowledgement and its
+<code>success</code> flag; it is fire-and-forget only in that the payload is ignored.</li>
+<li>On <code>wasm32</code> the generated proto bindings are not built, so <code>send</code> and
+<code>SendNoResponse</code> refuse with an explicit error.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Generated</code>: the generated tonic bindings.</li>
+<li><code>gRPCTransportError</code>: the error enum and its conversions.</li>
+<li><code>Methods</code>: <code>Accessors</code>, <code>Construction</code>, <code>Protocol</code>, <code>State</code>.</li>
+<li><code>TransportStrategy</code>: the trait impl.</li>
+<li><code>Test</code>: the transport tests.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Generated/index.html" title="mod LibraryGrove::Transport::Channel::gRPCTransport::Generated">Generated</a></dt><dd>Transport::Channel::gRPCTransport::Generated: generated tonic bindings</dd><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::Transport::Channel::gRPCTransport::Methods">Methods</a></dt><dd>Transport::Channel::gRPCTransport::Methods: transport methods by category</dd><dt><a class="mod" href="TransportStrategy/index.html" title="mod LibraryGrove::Transport::Channel::gRPCTransport::TransportStrategy">Transport<wbr>Strategy</a></dt><dd>Transport::Channel::gRPCTransport::TransportStrategy: strategy implementation</dd><dt><a class="mod" href="gRPCTransportError/index.html" title="mod LibraryGrove::Transport::Channel::gRPCTransport::gRPCTransportError">gRPC<wbr>Transport<wbr>Error</a></dt><dd>Transport::Channel::gRPCTransport::gRPCTransportError: gRPC errors</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::Transport::Channel::gRPCTransport::Struct">Struct</a></dt><dd>gRPC transport for communication with Mountain and other gRPC services.</dd></dl></section></div></main></body></html>

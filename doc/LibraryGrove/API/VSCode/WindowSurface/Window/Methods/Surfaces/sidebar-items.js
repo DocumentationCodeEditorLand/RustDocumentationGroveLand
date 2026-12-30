@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["CreateInputBox","CreateOutputChannel","CreateQuickPick","CreateTerminal","CreateTextEditorDecorationType","CreateTreeView","CreateTreeViewWithOptions","CreateWebviewPanel"]};

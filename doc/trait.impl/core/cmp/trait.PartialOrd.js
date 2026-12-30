@@ -1,0 +1,9 @@
+(function() {
+    const implementors = Object.fromEntries([["LibraryGrove",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/cmp/trait.PartialOrd.html\" title=\"trait core::cmp::PartialOrd\">PartialOrd</a> for <a class=\"enum\" href=\"LibraryGrove/Services/ConfigurationService/Contract/ConfigurationScope/enum.Enum.html\" title=\"enum LibraryGrove::Services::ConfigurationService::Contract::ConfigurationScope::Enum\">Enum</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/cmp/trait.PartialOrd.html\" title=\"trait core::cmp::PartialOrd\">PartialOrd</a> for <a class=\"enum\" href=\"LibraryGrove/Transport/Channel/gRPCTransport/Generated/extension_event/enum.EventType.html\" title=\"enum LibraryGrove::Transport::Channel::gRPCTransport::Generated::extension_event::EventType\">EventType</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/cmp/trait.PartialOrd.html\" title=\"trait core::cmp::PartialOrd\">PartialOrd</a> for <a class=\"enum\" href=\"LibraryGrove/Transport/Channel/gRPCTransport/Generated/extension_status/enum.State.html\" title=\"enum LibraryGrove::Transport::Channel::gRPCTransport::Generated::extension_status::State\">State</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/nightly/core/cmp/trait.PartialOrd.html\" title=\"trait core::cmp::PartialOrd\">PartialOrd</a> for <a class=\"struct\" href=\"LibraryGrove/API/Types/Geometry/Position/struct.Struct.html\" title=\"struct LibraryGrove::API::Types::Geometry::Position::Struct\">Struct</a>",0]]]]);
+    if (window.register_implementors) {
+        window.register_implementors(implementors);
+    } else {
+        window.pending_implementors = implementors;
+    }
+})()
+//{"start":59,"fragment_lengths":[1508]}

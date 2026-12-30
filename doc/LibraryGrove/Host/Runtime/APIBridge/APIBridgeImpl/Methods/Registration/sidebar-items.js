@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["GetMethods","RegisterBuiltinMethods","RegisterMethod","UnregisterMethod"]};

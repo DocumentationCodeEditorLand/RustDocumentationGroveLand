@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Default","FromLineColumn","New","Zero"],"struct":["Struct"]};

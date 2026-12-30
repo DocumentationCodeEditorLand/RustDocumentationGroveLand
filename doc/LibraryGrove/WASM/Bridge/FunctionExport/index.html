@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="WASM::Bridge::FunctionExport: export host functions to WASM"><title>LibraryGrove::WASM::Bridge::FunctionExport - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module FunctionExport</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Function<wbr>Export</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#wasmbridgefunctionexport-export-host-functions-to-wasm" title="WASM::Bridge::FunctionExport: export host functions to WASM">WASM::Bridge::FunctionExport: export host functions to WASM</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#abi" title="ABI">ABI</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>WASM::<wbr>Bridge</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryGrove</a>::<wbr><a href="../../index.html">WASM</a>::<wbr><a href="../index.html">Bridge</a></div><h1>Module <span>Function<wbr>Export</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryGrove/WASM/Bridge/FunctionExport.rs.html#1-93">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="wasmbridgefunctionexport-export-host-functions-to-wasm"><a class="doc-anchor" href="#wasmbridgefunctionexport-export-host-functions-to-wasm">§</a>WASM::Bridge::FunctionExport: export host functions to WASM</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Struct</code> and <code>Contract::HostFunctionRegistry::Struct</code>: register host
+functions by name with a <code>FunctionSignature</code> and a <code>HostFunctionCallback</code>,
+keep them in a <code>BBTreeMap</code>, and track <code>FunctionStats</code> per entry.</li>
+<li><code>Methods::Registration::RegisterFunction(name, signature, callback) -&gt; Result&lt;()&gt;</code>: refuses once <code>max_functions</code> functions are registered
+(mechanism: <code>Result</code>).</li>
+<li><code>Methods::Registration::RegisterFunctions(signatures, callbacks) -&gt; Result&lt;()&gt;</code>: refuses mismatched vector lengths (mechanism: <code>Result</code>).</li>
+<li><code>Methods::Registration::RegisterFromBridge(bridge: &amp;HostBridgeImpl) -&gt; Result&lt;usize&gt;</code>: copies the bridge’s synchronous host functions into this
+registry and returns how many were copied.</li>
+<li><code>Methods::Export::ExportToLinker(linker: &amp;mut Linker&lt;T&gt;) -&gt; Result&lt;()&gt;</code>:
+registers every function on the wasmtime linker under module <code>_host</code> with
+the configured <code>name_prefix</code>; refuses a function with no callback and
+<code>func_new</code> failures (mechanism: <code>Result</code>).</li>
+<li><code>Methods::Registration::{GetFunctionNames, GetFunctionStats, UnregisterFunction, Clear}</code> read or mutate the registry.</li>
+</ul>
+<h3 id="abi"><a class="doc-anchor" href="#abi">§</a>ABI</h3>
+<ul>
+<li><code>Methods::Export::ExportSingleFunction</code> builds a dynamic
+<code>wasmtime::FuncType</code> from the registered <code>FunctionSignature</code> and registers
+a <code>Linker::func_new</code> wrapper: <code>I32</code>/<code>Ptr</code>/<code>Length</code> map to <code>i32</code>, <code>I64</code> to
+<code>i64</code>, <code>F32</code> to <code>f32</code>, <code>F64</code> to <code>f64</code>; <code>ReturnType::I32</code>/<code>I64</code>/<code>F32</code>/<code>F64</code>
+map to the matching result, <code>ReturnType::Void</code>/<code>None</code> to no result, and
+<code>ReturnType::String</code> to an <code>i32</code> pointer.</li>
+<li>A consecutive <code>Ptr</code> + <code>Length</code> parameter pair is read from the caller’s
+exported <code>memory</code> as UTF-8 and passed to the callback as one JSON string
+argument; a lone <code>Ptr</code>/<code>Length</code> is passed as a JSON integer. Other
+parameters are passed as JSON numbers.</li>
+<li><code>ReturnType::String</code> expects the callback’s JSON reply to be a string; the
+wrapper allocates <code>[u32 LE length][UTF-8 bytes]</code> in guest memory through
+the guest’s allocator export (<code>ExportConfig::guest_allocator</code>, default
+<code>__grove_alloc</code>) and returns the pointer. Without an allocator export the
+call traps.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li><code>FunctionStats</code> (<code>call_count</code>, <code>total_execution_ns</code>, <code>last_call_at</code>,
+<code>error_count</code>) are updated by the wrapper only when <code>enable_stats</code> is on;
+<code>ExportToLinker</code> exports nothing when <code>auto_export</code> is off.</li>
+<li>A callback returning <code>Err</code> does not trap: the wrapper writes a sentinel
+(<code>-1</code> for <code>I32</code>/<code>I64</code>, <code>0.0</code> for floats, <code>0</code> pointer for <code>String</code>, no
+result for <code>Void</code>) and records an error stat. A malformed callback reply
+or a guest-memory failure traps with a descriptive error.</li>
+<li>The <code>HostFunctionRegistry::bridge</code> handle is stored but never used.</li>
+<li>String parameters are UTF-8 only and are copied out of guest memory before
+the callback runs; the guest owns the buffer.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Contract</code>: <code>ExportConfig</code>, <code>FunctionStats</code>, <code>HostFunctionRegistry</code>,
+<code>RegisteredHostFunction</code>.</li>
+<li><code>Methods</code>: <code>Construction</code>, <code>Conversion</code>, <code>Export</code>, <code>Registration</code>.</li>
+<li><code>Support</code>: <code>JSONToI32</code>, <code>JSONToI64</code>, <code>JSONToF64</code>.</li>
+<li><code>Test</code>: the function-export tests.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Contract/index.html" title="mod LibraryGrove::WASM::Bridge::FunctionExport::Contract">Contract</a></dt><dd>WASM::Bridge::FunctionExport::Contract: registry, config and stats types</dd><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::WASM::Bridge::FunctionExport::Methods">Methods</a></dt><dd>WASM::Bridge::FunctionExport::Methods: export methods by category</dd><dt><a class="mod" href="Support/index.html" title="mod LibraryGrove::WASM::Bridge::FunctionExport::Support">Support</a></dt><dd>WASM::Bridge::FunctionExport::Support: JSON ABI conversion helpers</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::WASM::Bridge::FunctionExport::Struct">Struct</a></dt><dd>Function export for WASM</dd></dl></section></div></main></body></html>

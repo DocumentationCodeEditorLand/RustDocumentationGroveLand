@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["CreateStoreFor","Instantiate","InstantiateCompiled","InstantiateCompiledWithExports","InstantiateWithExports","InstantiateWithLinker"]};

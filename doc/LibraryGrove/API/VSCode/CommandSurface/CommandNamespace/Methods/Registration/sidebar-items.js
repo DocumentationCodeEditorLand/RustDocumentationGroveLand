@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["RegisterCommand","RegisterHostCommand","RegisterHostTextEditorCommand","RegisterTextEditorCommand"]};

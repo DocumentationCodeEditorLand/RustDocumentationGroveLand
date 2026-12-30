@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["DetermineExtensionType","ExtractActivationEvents","ExtractCapabilities","ExtractDependencies","ExtractExtensionID"]};

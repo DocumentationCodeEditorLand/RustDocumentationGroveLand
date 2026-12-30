@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="VSCode::WindowSurface::Window: the `vscode.window` surface"><title>LibraryGrove::API::VSCode::WindowSurface::Window - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Window</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Window</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#vscodewindowsurfacewindow-the-vscodewindow-surface" title="VSCode::WindowSurface::Window: the `vscode.window` surface">VSCode::WindowSurface::Window: the <code>vscode.window</code> surface</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>API::<wbr>VSCode::<wbr>Window<wbr>Surface</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../../index.html">LibraryGrove</a>::<wbr><a href="../../../index.html">API</a>::<wbr><a href="../../index.html">VSCode</a>::<wbr><a href="../index.html">WindowSurface</a></div><h1>Module <span>Window</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../../src/LibraryGrove/API/VSCode/WindowSurface/Window.rs.html#1-138">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="vscodewindowsurfacewindow-the-vscodewindow-surface"><a class="doc-anchor" href="#vscodewindowsurfacewindow-the-vscodewindow-surface">§</a>VSCode::WindowSurface::Window: the <code>vscode.window</code> surface</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Methods::Core::Construction::New::new() -&gt; Self</code> /
+<code>Methods::Core::Construction::NewWithTransport::NewWithTransport(&lt;Transport&gt;) -&gt; Self</code>: build a namespace with an optional Mountain transport.</li>
+<li><code>Methods::Messages::Notifications::{ShowInformationMessage, ShowWarningMessage, ShowErrorMessage}(&lt;Message&gt;) -&gt; Result&lt;String, String&gt;</code>: send <code>notification:show</code> with the positional <code>[message, severity, actions]</code> shape when wired and return the host notification id,
+or <code>"OK"</code> when no host reply is available.</li>
+<li><code>Methods::Prompts::QuickInput::ShowQuickPick(&lt;Items&gt;)</code> /
+<code>ShowInputBox(&lt;Prompt&gt;)</code> round-trip <code>quickInput:showQuickPick</code> /
+<code>quickInput:showInputBox</code>; <code>Methods::Prompts::Dialogs::ShowSaveDialog</code> /
+<code>ShowOpenDialog</code> round-trip <code>dialog:showSaveDialog</code> /
+<code>dialog:showOpenDialog</code>;
+<code>Methods::Prompts::QuickInput::ShowWorkspaceFolderPick</code> and
+<code>Methods::Documents::ShowTextDocument</code> round-trip
+<code>quickInput:showWorkspaceFolderPick</code> / <code>window:showTextDocument</code>. Without
+a transport they return <code>Ok(None)</code> / <code>Ok(Vec::new())</code>; when no
+<code>window:showTextDocument</code> or <code>window:showNotebookDocument</code> handler exists,
+a local editor/notebook descriptor is returned and the active-editor cache
+is primed. <code>ShowQuickPickItems(&lt;Items&gt;, &lt;Options&gt;)</code> and
+<code>ShowInputBoxWithOptions(&lt;Prompt&gt;, &lt;Options&gt;)</code> send the positional
+<code>[items, options]</code> shape and the merged options object Mountain’s
+<code>quickInput:*</code> handlers read, so item descriptions/details/picked state
+and input-box placeholder/password/value/title survive the round-trip.</li>
+<li><code>Methods::Surfaces::{CreateOutputChannel, CreateWebviewPanel, CreateTerminal}</code> and <code>Methods::Messages::Status::CreateStatusBarItem</code>:
+build the matching child surface or forward <code>window:createStatusBarItem</code>.</li>
+<li><code>Methods::State::Cache::{ActiveTextEditor, VisibleTextEditors}</code> read the
+cache primed by <code>PrimeActiveTextEditor</code> / <code>PrimeVisibleTextEditors</code> or the
+<code>*Async</code> fetchers (the async fetchers fall back to that cache when the
+host has no <code>window:*</code> handler); <code>Methods::State::WindowState::{State, ActiveColorTheme}</code> return the cached host state primed by <code>StateAsync</code> /
+<code>ActiveColorThemeAsync</code> (or the explicit <code>PrimeWindowState</code> /
+<code>PrimeActiveColorTheme</code>). <code>StateAsync</code> probes <code>nativeHost:isFullScreen</code>
+and <code>nativeHost:isMaximized</code>; <code>ActiveColorThemeAsync</code> reads
+<code>themes:getActive</code>, falling back to <code>nativeHost:getColorScheme</code>.</li>
+<li><code>Methods::Messages::Status::SetStatusBarMessage</code>,
+<code>Methods::Messages::Progress::WithProgress</code>,
+<code>Methods::Surfaces::{CreateTextEditorDecorationType, CreateQuickPick, CreateInputBox}</code>, the <code>Methods::Registration::Register*Provider</code> methods
+and the <code>Methods::Events::*::OnDid*</code> event registrations forward their
+notifications and return a <code>Disposable</code> that unregisters on dispose.</li>
+<li><code>Methods::Surfaces::CreateTreeView(&lt;ViewID&gt;) -&gt; Disposable</code>: registers a
+tree view and forwards <code>window.createTreeView</code> / <code>window.disposeTreeView</code>.</li>
+<li><code>Methods::Registration::RegisterCustomEditorProvider(&lt;ViewType&gt;) -&gt; Disposable</code>: registers a custom editor provider and forwards
+<code>window.registerCustomEditorProvider</code> /
+<code>window.unregisterCustomEditorProvider</code>.</li>
+<li><code>MUST NOT</code> block on notification sends: they are spawned as background
+tasks. Request/response calls await the transport reply.</li>
+<li><code>Methods::Messages::Notifications::ShowMessage(&lt;Severity&gt;, &lt;Message&gt;, &lt;Items&gt;)</code> sends the positional <code>[message, severity, actions]</code> shape
+Mountain’s <code>notification:show</code> handler reads; the legacy <code>Show*Message</code>
+methods delegate to it.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Message notifications never wait for a user response; the returned string
+is the host notification id when available, else <code>"OK"</code>.</li>
+<li>Drops a notification silently when no transport is wired, and discards
+serialization failures.</li>
+<li>Event registrations forward the subscription to Mountain; live delivery
+into a WASM guest is owned by <code>Host::Extension::ExtensionHost</code> /
+<code>WASM::Bridge::EventDispatcher</code>, not by this namespace.</li>
+<li><code>CreateTreeView</code> and <code>RegisterCustomEditorProvider</code> forward the view id
+and the serialized options object; the provider objects themselves are
+still not serialized.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Methods</code>: <code>Core</code> (<code>Construction</code>, <code>Transport</code>), <code>Documents</code>, <code>Events</code>
+(<code>Editor</code>, <code>General</code>, <code>Notebook</code>, <code>Subscribe</code>, <code>Terminal</code>), <code>Messages</code>
+(<code>Notifications</code>, <code>Progress</code>, <code>Status</code>), <code>Prompts</code> (<code>Dialogs</code>,
+<code>QuickInput</code>), <code>Registration</code>, <code>State</code> (<code>Cache</code>, <code>Registry</code>,
+<code>WindowState</code>), <code>Surfaces</code>.</li>
+<li><code>Default</code>: the <code>Default</code> impl.</li>
+<li><code>Test</code>: the window tests.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Default/index.html" title="mod LibraryGrove::API::VSCode::WindowSurface::Window::Default">Default</a></dt><dd>VSCode::WindowSurface::Window::Default: default namespace</dd><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::API::VSCode::WindowSurface::Window::Methods">Methods</a></dt><dd>VSCode::WindowSurface::Window::Methods: Window methods by category</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::API::VSCode::WindowSurface::Window::Struct">Struct</a></dt><dd>Window namespace</dd></dl></section></div></main></body></html>

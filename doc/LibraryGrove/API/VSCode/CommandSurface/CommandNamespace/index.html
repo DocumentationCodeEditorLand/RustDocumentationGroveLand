@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="VSCode::CommandSurface::CommandNamespace: the `vscode.commands` surface"><title>LibraryGrove::API::VSCode::CommandSurface::CommandNamespace - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module CommandNamespace</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Command<wbr>Namespace</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#vscodecommandsurfacecommandnamespace-the-vscodecommands-surface" title="VSCode::CommandSurface::CommandNamespace: the `vscode.commands` surface">VSCode::CommandSurface::CommandNamespace: the <code>vscode.commands</code> surface</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>API::<wbr>VSCode::<wbr>Command<wbr>Surface</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../../index.html">LibraryGrove</a>::<wbr><a href="../../../index.html">API</a>::<wbr><a href="../../index.html">VSCode</a>::<wbr><a href="../index.html">CommandSurface</a></div><h1>Module <span>Command<wbr>Namespace</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../../src/LibraryGrove/API/VSCode/CommandSurface/CommandNamespace.rs.html#1-86">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="vscodecommandsurfacecommandnamespace-the-vscodecommands-surface"><a class="doc-anchor" href="#vscodecommandsurfacecommandnamespace-the-vscodecommands-surface">§</a>VSCode::CommandSurface::CommandNamespace: the <code>vscode.commands</code> surface</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Methods::Construction::New::new() -&gt; Self</code>: builds a namespace with no
+transport; <code>NewWithTransport(&lt;Transport&gt;) -&gt; Self</code> wires one.</li>
+<li><code>Methods::Registration::RegisterCommand(&lt;ID&gt;, &lt;Callback&gt;) -&gt; Result&lt;Command, String&gt;</code>: stores the callback in the namespace’s shared
+local registry under the id and returns a <code>Command</code> handle; forwards
+<code>commands.registerCommand</code> when a transport is wired.</li>
+<li><code>Methods::Registration::RegisterTextEditorCommand(&lt;ID&gt;, &lt;Callback&gt;) -&gt; Result&lt;Command, String&gt;</code>: the same for editor commands, forwarding
+<code>commands.registerTextEditorCommand</code>.</li>
+<li><code>Methods::Registration::RegisterHostCommand(&lt;ID&gt;) -&gt; Result&lt;Command, String&gt;</code> and <code>RegisterHostTextEditorCommand(&lt;ID&gt;) -&gt; Result&lt;Command, String&gt;</code>: insert a host-routed command marker (whose local callback
+returns an explicit error instead of <code>null</code>) and forward the matching
+registration notification. <code>APIBridge</code> routes these commands to the owning
+extension’s guest before consulting this registry.</li>
+<li><code>Methods::Registry::GetCommands() -&gt; Vec&lt;String&gt;</code>: returns the locally
+registered command ids sorted by id.</li>
+<li><code>Methods::Registry::UnregisterCommand(&lt;ID&gt;) -&gt; bool</code>: removes a local
+command and forwards <code>commands:unregisterCommand</code> when it was present.</li>
+<li><code>Methods::Execution::ExecuteCommand&lt;&lt;T&gt;&gt;(&lt;ID&gt;, &lt;Args&gt;) -&gt; Result&lt;T, String&gt;</code>: runs a locally registered callback first and deserializes its
+JSON result as <code>T</code>; otherwise sends <code>commands:execute</code> to Mountain and
+deserializes the response as <code>T</code>.</li>
+<li><code>MUST</code> fail <code>ExecuteCommand</code> when no transport is wired and no local
+callback is registered, without pretending the command reached the editor.</li>
+<li>Refuses a missing transport, a serialisation or transport failure, or an
+undeserializable response when the call returns an error (mechanism:
+<code>Result</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Registrations live in the local registry shared by clones of this
+namespace; Mountain receives a notification only when a transport is
+wired.</li>
+<li>When a command is registered both locally and in Mountain, the local
+callback wins and Mountain is not called.</li>
+<li>A host-routed command’s marker callback is never meant to run; a direct
+<code>ExecuteCommand</code> through this namespace for such a command fails with an
+explicit error rather than silently returning <code>null</code>.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Contract</code>: <code>Command</code>, <code>CommandCallback</code>.</li>
+<li><code>Debug</code>: the <code>Debug</code> impl.</li>
+<li><code>Methods</code>: <code>Construction</code>, <code>Execution</code>, <code>Registration</code>, <code>Registry</code>.</li>
+<li><code>Test</code>: the command tests.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Contract/index.html" title="mod LibraryGrove::API::VSCode::CommandSurface::CommandNamespace::Contract">Contract</a></dt><dd>VSCode::CommandSurface::CommandNamespace::Contract: command handle and callback</dd><dt><a class="mod" href="Debug/index.html" title="mod LibraryGrove::API::VSCode::CommandSurface::CommandNamespace::Debug">Debug</a></dt><dd>VSCode::CommandSurface::CommandNamespace::Debug: debug formatting</dd><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::API::VSCode::CommandSurface::CommandNamespace::Methods">Methods</a></dt><dd>VSCode::CommandSurface::CommandNamespace::Methods: methods by category</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::API::VSCode::CommandSurface::CommandNamespace::Struct">Struct</a></dt><dd>Commands namespace</dd></dl></section></div></main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["OnDidChangeActiveTextEditor","OnDidChangeTextEditorOptions","OnDidChangeTextEditorSelection","OnDidChangeTextEditorViewColumn","OnDidChangeTextEditorVisibleRanges","OnDidChangeVisibleTextEditors"]};

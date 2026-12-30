@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["CreateLanguageStatusItem","Provider_Wire","Register","Register_With_Trigger","SetLanguageConfiguration"]};

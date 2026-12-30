@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Methods","Support","WorkspaceFolder"],"struct":["Struct"]};

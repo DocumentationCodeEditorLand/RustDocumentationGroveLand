@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["RegisterCallHierarchyProvider","RegisterDeclarationProvider","RegisterDefinitionProvider","RegisterImplementationProvider","RegisterLinkedEditingRangeProvider","RegisterReferenceProvider","RegisterTypeDefinitionProvider","RegisterTypeHierarchyProvider"]};

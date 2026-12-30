@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Register","Register_Inner","Register_Type","Send"]};

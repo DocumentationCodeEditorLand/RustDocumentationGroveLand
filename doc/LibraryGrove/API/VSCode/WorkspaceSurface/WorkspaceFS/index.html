@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="VSCode::WorkspaceSurface::WorkspaceFS: the `vscode.workspace.fs` surface"><title>LibraryGrove::API::VSCode::WorkspaceSurface::WorkspaceFS - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module WorkspaceFS</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module WorkspaceFS</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#vscodeworkspacesurfaceworkspacefs-the-vscodeworkspacefs-surface" title="VSCode::WorkspaceSurface::WorkspaceFS: the `vscode.workspace.fs` surface">VSCode::WorkspaceSurface::WorkspaceFS: the <code>vscode.workspace.fs</code> surface</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>API::<wbr>VSCode::<wbr>Workspace<wbr>Surface</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../../index.html">LibraryGrove</a>::<wbr><a href="../../../index.html">API</a>::<wbr><a href="../../index.html">VSCode</a>::<wbr><a href="../index.html">WorkspaceSurface</a></div><h1>Module <span>WorkspaceFS</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../../src/LibraryGrove/API/VSCode/WorkspaceSurface/WorkspaceFS.rs.html#1-78">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="vscodeworkspacesurfaceworkspacefs-the-vscodeworkspacefs-surface"><a class="doc-anchor" href="#vscodeworkspacesurfaceworkspacefs-the-vscodeworkspacefs-surface">§</a>VSCode::WorkspaceSurface::WorkspaceFS: the <code>vscode.workspace.fs</code> surface</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Methods::Construction::{New, NewWithTransport}</code>: build the namespace with
+an optional Mountain transport.</li>
+<li><code>Methods::Operations::ReadFile(&lt;URI&gt;) -&gt; Result&lt;Vec&lt;u8&gt;, String&gt;</code>,
+<code>WriteFile(&lt;URI&gt;, &lt;Content&gt;) -&gt; Result&lt;(), String&gt;</code>, <code>Stat(&lt;URI&gt;) -&gt; Result&lt;Option&lt;FileStat&gt;, String&gt;</code>, <code>ReadDirectory(&lt;URI&gt;) -&gt; Result&lt;Vec&lt;(String, u32)&gt;, String&gt;</code>, <code>CreateDirectory(&lt;URI&gt;)</code>,
+<code>Delete(&lt;URI&gt;, &lt;Options&gt;)</code>, <code>Rename(&lt;Source&gt;, &lt;Target&gt;, &lt;Options&gt;)</code> and
+<code>Copy(&lt;Source&gt;, &lt;Target&gt;, &lt;Options&gt;)</code>: round-trip the matching Mountain
+<code>file:*</code> request (<code>file:read</code>, <code>file:write</code>, <code>file:stat</code>, <code>file:readdir</code>,
+<code>file:mkdir</code>, <code>file:delete</code>, <code>file:rename</code>, <code>file:copy</code>) and parse its
+reply. <code>file:*</code> is the real Wind/Mountain filesystem family; the old
+<code>workspace:fs*</code> names had no handler.</li>
+<li><code>MUST</code> require a transport: without one every method returns
+<code>Err("&lt;method&gt; requires a transport")</code> rather than falling back to an
+unrestricted local filesystem (mechanism: <code>Result</code>).</li>
+<li><code>ReadFile</code> accepts a byte array, a base64 string or an object with
+<code>base64</code>/<code>contentBase64</code>/<code>buffer</code>/<code>bytes</code>/<code>data</code>/<code>content</code>; the
+<code>file:read</code> reply <code>{ buffer: &lt;base64&gt; }</code> is decoded directly. <code>WriteFile</code>
+sends the URI argument and <code>{ buffer: &lt;base64&gt; }</code>, which Mountain’s
+<code>BufferBytes</code> decoder accepts.</li>
+<li><code>ReadDirectory</code> accepts entries as <code>[name, type]</code> arrays or <code>{name, type}</code>
+objects and returns <code>(name, file_type)</code> pairs. A reply that is not an
+array or an object carrying an <code>entries</code>/<code>items</code> array is refused with an
+explicit error, as is an entry without a string <code>name</code>; an explicit empty
+array still means an empty directory.</li>
+<li><code>ReadFile</code> and <code>ReadDirectory</code> return <code>Err</code> when the host replies JSON
+<code>null</code> instead of treating it as empty content.</li>
+<li><code>file:</code> URIs are sent as <code>{ external: &lt;uri&gt; }</code> so Mountain’s
+<code>PathExtraction</code> strips the scheme and normalises Windows drive paths;
+plain paths are sent as <code>{ fsPath: &lt;path&gt; }</code>; other URI schemes are
+refused with an explicit error because no <code>file:*</code> handler can serve them.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Content travels as JSON, so binary payloads are base64-encoded on both
+paths.</li>
+<li><code>Stat</code> fills missing fields with zero; it does not synthesize a file type
+from an unknown scheme.</li>
+<li><code>Delete</code> options (<code>recursive</code>, <code>useTrash</code>) are forwarded to <code>file:delete</code>;
+<code>Rename</code>/<code>Copy</code> ignore options because the host handlers take only source
+and target.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Default</code>: the <code>Default</code> impl.</li>
+<li><code>FileStat</code>: the file metadata struct.</li>
+<li><code>Methods</code>: <code>Construction</code>, <code>Operations</code>, <code>Support</code>.</li>
+<li><code>Support</code>: <code>ParseBytes</code>, <code>ParseFileStat</code>.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Default/index.html" title="mod LibraryGrove::API::VSCode::WorkspaceSurface::WorkspaceFS::Default">Default</a></dt><dd>VSCode::WorkspaceSurface::WorkspaceFS::Default: default namespace</dd><dt><a class="mod" href="FileStat/index.html" title="mod LibraryGrove::API::VSCode::WorkspaceSurface::WorkspaceFS::FileStat">File<wbr>Stat</a></dt><dd>VSCode::WorkspaceSurface::WorkspaceFS::FileStat: file metadata</dd><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::API::VSCode::WorkspaceSurface::WorkspaceFS::Methods">Methods</a></dt><dd>VSCode::WorkspaceSurface::WorkspaceFS::Methods: namespace methods by category</dd><dt><a class="mod" href="Support/index.html" title="mod LibraryGrove::API::VSCode::WorkspaceSurface::WorkspaceFS::Support">Support</a></dt><dd>VSCode::WorkspaceSurface::WorkspaceFS::Support: reply parsers</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::API::VSCode::WorkspaceSurface::WorkspaceFS::Struct">Struct</a></dt><dd>Workspace filesystem namespace.</dd></dl></section></div></main></body></html>

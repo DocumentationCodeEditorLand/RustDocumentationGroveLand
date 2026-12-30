@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Contract","Drop","Methods"],"struct":["Struct"]};

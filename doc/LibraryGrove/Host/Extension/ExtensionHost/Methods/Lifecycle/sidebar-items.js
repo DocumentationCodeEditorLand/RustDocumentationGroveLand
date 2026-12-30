@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Activate","ActivateAll","Deactivate","DeactivateAll","LoadExtension","Shutdown","UnloadExtension"]};

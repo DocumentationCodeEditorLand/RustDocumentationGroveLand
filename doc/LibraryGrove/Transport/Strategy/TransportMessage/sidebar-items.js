@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["FromBytes","New","ToBytes","WithMetadata"],"struct":["Struct"]};

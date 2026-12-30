@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Binary::Main::Entry: the Grove binary entry point"><title>LibraryGrove::Binary::Main::Entry - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module Entry</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Entry</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#binarymainentry-the-grove-binary-entry-point" title="Binary::Main::Entry: the Grove binary entry point">Binary::Main::Entry: the Grove binary entry point</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>Binary::<wbr>Main</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryGrove</a>::<wbr><a href="../../index.html">Binary</a>::<wbr><a href="../index.html">Main</a></div><h1>Module <span>Entry</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryGrove/Binary/Main/Entry.rs.html#1-86">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="binarymainentry-the-grove-binary-entry-point"><a class="doc-anchor" href="#binarymainentry-the-grove-binary-entry-point">§</a>Binary::Main::Entry: the Grove binary entry point</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Methods::Dispatch::Run::run(&lt;Args&gt;) -&gt; Result&lt;()&gt;</code>: dispatches on <code>mode</code>
+(<code>standalone</code>, <code>service</code>, <code>validate</code>) and returns an error for any other
+value.</li>
+<li><code>Methods::Modes::RunStandalone</code>: creates the transport, builds the host
+with the CLI limits, optionally loads and activates an extension, waits
+for Ctrl+C and shuts the host down.</li>
+<li><code>Methods::Modes::RunService</code>: creates the transport from the CLI
+arguments, builds the host with the CLI limits, registers with Mountain
+when the <code>websocket</code> feature is enabled, starts the heartbeat loop, waits
+for Ctrl+C, unregisters and shuts the host down.</li>
+<li><code>Methods::Modes::RunValidation</code>: validates the extension path required by
+<code>--extension</code>, failing when the manifest is missing or invalid.</li>
+<li><code>Methods::Validation::ValidateExtension(&lt;Path&gt;, &lt;Detailed&gt;) -&gt; Result&lt;ValidationResult&gt;</code>: checks path existence and parses
+<code>package.json</code>; reports errors in the result.</li>
+<li><code>Methods::Validation::BuildWASMModule(&lt;Source&gt;, &lt;Output&gt;, &lt;OptLevel&gt;, &lt;Target&gt;) -&gt; Result&lt;BuildResult&gt;</code>: reads the <code>.wasm</code> source, compiles it
+with <code>WASMRuntime::CompileModule</code>, copies the bytes to <code>&lt;Output&gt;</code>
+(creating its parent directory) and returns the measured compile time;
+refuses an unreadable source, a module Wasmtime rejects, or an unwritable
+output.</li>
+<li><code>Methods::Validation::ListExtensions(&lt;Detailed&gt;) -&gt; Result&lt;Vec&lt;ExtensionInfo&gt;&gt;</code>: discovers extensions from the host’s
+configured discovery paths, reads each <code>package.json</code> for <code>name</code> and
+<code>version</code>, and reports <code>is_active: false</code>; a directory without a readable
+manifest is skipped.</li>
+<li>Refuses an unknown mode or a failed extension activation when the call
+returns <code>Err</code> (mechanism: <code>anyhow::Result</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li><code>BuildWASMModule</code> validates and copies a pre-built <code>.wasm</code> file; it does
+not invoke rustc/cargo for a <code>wasm32-wasi</code> source tree, and <code>&lt;OptLevel&gt;</code>
+and <code>&lt;Target&gt;</code> are accepted but unused.</li>
+<li><code>ListExtensions</code> reports discovery state only: it creates a fresh manager
+(default discovery paths) and marks every entry inactive rather than
+querying a running host’s activation state.</li>
+<li><code>RunService</code> logs and continues when Mountain refuses or fails the
+registration (no retry loop in this entry point) and skips registration
+without the <code>websocket</code> feature.</li>
+<li><code>WaitForShutdown</code> logs and swallows a Ctrl+C listener failure.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Contract</code>: <code>BuildResult</code>, <code>ExtensionInfo</code>, <code>ValidationResult</code>.</li>
+<li><code>Default</code>: the <code>Default</code> impl.</li>
+<li><code>Methods</code>: <code>Dispatch</code>, <code>Modes</code>, <code>Transport</code>, <code>Validation</code>.</li>
+<li><code>Test</code>: the entry tests.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Contract/index.html" title="mod LibraryGrove::Binary::Main::Entry::Contract">Contract</a></dt><dd>Binary::Main::Entry::Contract: entry result and info types</dd><dt><a class="mod" href="Default/index.html" title="mod LibraryGrove::Binary::Main::Entry::Default">Default</a></dt><dd>Binary::Main::Entry::Default: unit entry value</dd><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::Binary::Main::Entry::Methods">Methods</a></dt><dd>Binary::Main::Entry::Methods: entry methods by category</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::Binary::Main::Entry::Struct">Struct</a></dt><dd>Grove entry point manager</dd></dl></section></div></main></body></html>

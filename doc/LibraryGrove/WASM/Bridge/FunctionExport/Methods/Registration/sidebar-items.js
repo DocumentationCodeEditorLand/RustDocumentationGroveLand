@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Clear","GetFunctionNames","GetFunctionStats","RegisterFromBridge","RegisterFunction","RegisterFunctions","UnregisterFunction"]};

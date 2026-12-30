@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["GetWorkspaceFolder","Prime","UpdateWorkspaceFolders","WorkspaceFolders","WorkspaceFoldersAsync"]};

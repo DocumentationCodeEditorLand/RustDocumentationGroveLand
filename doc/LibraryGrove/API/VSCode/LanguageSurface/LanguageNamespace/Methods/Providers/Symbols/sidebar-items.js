@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["RegisterDocumentHighlightProvider","RegisterDocumentSymbolProvider","RegisterFoldingRangeProvider","RegisterMultiDocumentHighlightProvider","RegisterNewSymbolNamesProvider","RegisterSelectionRangeProvider","RegisterStructuralDiffProvider","RegisterWorkspaceSymbolProvider"]};

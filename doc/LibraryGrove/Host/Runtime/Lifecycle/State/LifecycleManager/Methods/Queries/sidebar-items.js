@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["GetEventHistory","GetEventHistoryForExtension","GetExtensionsInState","GetRegisteredExtensions","GetState"]};

@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Transport::Channel::WASMTransport: direct WASM module communication"><title>LibraryGrove::Transport::Channel::WASMTransport - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module WASMTransport</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module WASM<wbr>Transport</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#transportchannelwasmtransport-direct-wasm-module-communication" title="Transport::Channel::WASMTransport: direct WASM module communication">Transport::Channel::WASMTransport: direct WASM module communication</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>Transport::<wbr>Channel</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryGrove</a>::<wbr><a href="../../index.html">Transport</a>::<wbr><a href="../index.html">Channel</a></div><h1>Module <span>WASM<wbr>Transport</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryGrove/Transport/Channel/WASMTransport.rs.html#1-135">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="transportchannelwasmtransport-direct-wasm-module-communication"><a class="doc-anchor" href="#transportchannelwasmtransport-direct-wasm-module-communication">§</a>Transport::Channel::WASMTransport: direct WASM module communication</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Methods::Construction::{New, WithConfig}</code>: async; build a WASM runtime,
+memory manager and host bridge and start connected.</li>
+<li><code>TransportStrategy</code> implementation: <code>connect</code> sets the flag; <code>close</code>
+clears it; <code>send</code> parses
+<code>module_id:function_name:&lt;base64_arg&gt;[,&lt;base64_arg&gt;...]</code> and calls
+<code>CallWASMFunction</code> with one <code>Bytes</code> argument per comma-separated base64
+segment (a single base64 blob remains one argument); <code>SendNoResponse</code>
+delegates to <code>send</code>.</li>
+<li><code>Methods::Execution::LoadModule(module_id, wasm_bytes) -&gt; Result&lt;()&gt;</code>:
+compiles the bytes with the runtime, instantiates the module in a fresh
+store with the runtime’s linker (WASI preview1 when enabled) and records
+the instance and its metadata; refuses duplicate module ids.</li>
+<li><code>Methods::Execution::CallWASMFunction(module_id, function_name, args) -&gt; Result&lt;Bytes&gt;</code>: refuses an unknown module (<code>G!(Guard(...))</code>) or an unknown
+export, marshals <code>args</code> through
+<code>HostBridge::Codec::MarshalArgsWithGuest::Fn</code> against the instance’s
+<code>memory</code>/<code>__grove_alloc</code> exports (so strings and structured values become
+length-prefixed guest pointers), calls the export through Wasmtime and
+unmarshals the first result through
+<code>HostBridge::Codec::UnmarshalReturn::Fn</code>; records call and transport
+statistics.</li>
+<li><code>IsConnected()</code> is a relaxed <code>AtomicBool</code> load, never a lock.</li>
+<li><code>send</code> refuses a disconnected transport (<code>NotConnected</code>), invalid UTF-8,
+fewer than three colon-separated fields or invalid base64
+(<code>InvalidRequest</code>), and a call failure (<code>FunctionCallFailed</code>) (mechanism:
+<code>Result</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li><code>GetWASMStats</code> aggregates the live module and instance registries:
+<code>modules_loaded</code> counts loaded modules, <code>active_instances</code> counts live
+instances, <code>function_calls</code> sums the per-function call counters and
+<code>total_execution_time_ms</code> sums their recorded durations. Failed calls
+increment the per-function and transport error counters.</li>
+<li>Only the first result of a multi-value export is unmarshalled; a void
+export returns empty <code>Bytes</code>.</li>
+<li>String/structured arguments require the guest to export <code>memory</code> and
+<code>__grove_alloc</code>; numeric arguments need neither.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Contract</code>: <code>FunctionCallStats</code>, <code>ModuleInstance</code>, <code>WASMModuleInfo</code>,
+<code>WASMTransportError</code>.</li>
+<li><code>Methods</code>: <code>Construction</code>, <code>Execution</code>, <code>Metadata</code>.</li>
+<li><code>TransportStrategy</code>: the trait impl.</li>
+<li><code>Test</code>: the transport tests.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Contract/index.html" title="mod LibraryGrove::Transport::Channel::WASMTransport::Contract">Contract</a></dt><dd>Transport::Channel::WASMTransport::Contract: module, stats and error types</dd><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::Transport::Channel::WASMTransport::Methods">Methods</a></dt><dd>Transport::Channel::WASMTransport::Methods: transport methods by category</dd><dt><a class="mod" href="TransportStrategy/index.html" title="mod LibraryGrove::Transport::Channel::WASMTransport::TransportStrategy">Transport<wbr>Strategy</a></dt><dd>Transport::Channel::WASMTransport::TransportStrategy: strategy implementation</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::Transport::Channel::WASMTransport::Struct">Struct</a></dt><dd>WASM transport for direct module communication</dd></dl></section></div></main></body></html>

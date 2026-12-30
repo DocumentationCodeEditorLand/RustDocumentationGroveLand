@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["RegisterCodeLensProvider","RegisterCompletionItemProvider","RegisterEvaluatableExpressionProvider","RegisterHoverProvider","RegisterInlayHintsProvider","RegisterInlineCompletionItemProvider","RegisterInlineValuesProvider","RegisterSignatureHelpProvider"]};

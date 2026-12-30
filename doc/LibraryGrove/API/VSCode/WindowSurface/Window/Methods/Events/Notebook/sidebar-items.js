@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["OnDidChangeActiveNotebookEditor","OnDidChangeNotebookEditorSelection","OnDidChangeNotebookEditorVisibleRanges","OnDidChangeVisibleNotebookEditors"]};

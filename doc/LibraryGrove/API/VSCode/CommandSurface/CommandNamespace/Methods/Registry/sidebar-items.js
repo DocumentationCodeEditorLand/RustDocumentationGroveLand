@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["GetCommands","Insert","InsertHostCommand","Notify","UnregisterCommand"]};

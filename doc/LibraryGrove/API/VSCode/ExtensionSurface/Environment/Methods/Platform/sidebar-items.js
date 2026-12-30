@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["GetEnvVar","IsLinux","IsMac","IsWindows","Shell","UIKind","URIScheme"]};

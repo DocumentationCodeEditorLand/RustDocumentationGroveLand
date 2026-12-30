@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["CreateFileSystemWatcher","RegisterFileSystemProvider","RegisterNotebookSerializer","RegisterTaskProvider","RegisterTextDocumentContentProvider","RegisterTimelineProvider","RegisterWorkspaceTimelineProvider"]};

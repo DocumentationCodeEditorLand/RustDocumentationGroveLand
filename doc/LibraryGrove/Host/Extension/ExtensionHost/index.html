@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Host::Extension::ExtensionHost: the extension host controller"><title>LibraryGrove::Host::Extension::ExtensionHost - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module ExtensionHost</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Extension<wbr>Host</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#hostextensionextensionhost-the-extension-host-controller" title="Host::Extension::ExtensionHost: the extension host controller">Host::Extension::ExtensionHost: the extension host controller</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>Host::<wbr>Extension</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryGrove</a>::<wbr><a href="../../index.html">Host</a>::<wbr><a href="../index.html">Extension</a></div><h1>Module <span>Extension<wbr>Host</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryGrove/Host/Extension/ExtensionHost.rs.html#1-161">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="hostextensionextensionhost-the-extension-host-controller"><a class="doc-anchor" href="#hostextensionextensionhost-the-extension-host-controller">§</a>Host::Extension::ExtensionHost: the extension host controller</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Methods::Construction::{New(&lt;Transport&gt;) -&gt; Result&lt;Self&gt;, WithConfig(&lt;Transport&gt;, &lt;Config&gt;) -&gt; Result&lt;Self&gt;}</code>: build a host around
+<code>WASMConfig::default()</code>; <code>WithRuntime</code> accepts an already-built runtime
+whose limits are used unchanged.</li>
+<li><code>WithRuntime</code> connects the transport before constructing the manager and
+engine; a connection failure returns <code>Err</code> with context.</li>
+<li><code>Methods::Lifecycle::LoadExtension(&lt;Path&gt;) -&gt; Result&lt;String&gt;</code>: delegates
+to <code>ExtensionManager</code> and sets state to <code>Ready</code>.</li>
+<li><code>Methods::Lifecycle::Activate::activate(&lt;ExtensionID&gt;) -&gt; Result&lt;ActivationResult&gt;</code>: returns the engine’s result; on success adds
+the id to <code>active_extensions</code> and sets state to <code>Running</code>; an engine error
+returns <code>Err</code> with context.</li>
+<li><code>Methods::Lifecycle::Deactivate::deactivate(&lt;ExtensionID&gt;) -&gt; Result&lt;()&gt;</code>:
+deactivates through the activation engine, removes the id from
+<code>active_extensions</code>, and purges the API bridge’s event subscriptions,
+provider registrations, command registrations and retained handles for
+that extension (disposing the handles).</li>
+<li><code>Methods::Lifecycle::ActivateAll() -&gt; Result&lt;ActivationReport&gt;</code>: attempts
+every loaded extension, recording successes in <code>activated</code> and failures in
+<code>failed</code>.</li>
+<li><code>Methods::Lifecycle::Shutdown::shutdown() -&gt; Result&lt;()&gt;</code>: moves through
+<code>ShuttingDown</code> to <code>Terminated</code>, logging but not propagating deactivation,
+transport-close and runtime-shutdown errors.</li>
+<li><code>Methods::API::CallAPI(&lt;APICallRequest&gt;) -&gt; Result&lt;APICallResponse&gt;</code>:
+dispatches one VS Code API call through the host’s <code>APIBridgeImpl</code>;
+<code>APIBridge()</code> exposes the bridge. The bridge shares the host transport, so
+built-ins such as <code>workspace.fs.*</code> and <code>env.clipboard.*</code> round-trip to
+Mountain. After a successful
+<code>workspace.fs.createDirectory</code>/<code>writeFile</code>/<code>delete</code>/<code>rename</code>/<code>copy</code>, the
+host emits the matching <code>workspace.onDidCreateFiles</code> / <code>onDidDeleteFiles</code>
+/ <code>onDidRenameFiles</code> event to subscribed extensions.</li>
+<li><code>Methods::Events::DispatchEvent(&lt;Event&gt;, &lt;Payload&gt;) -&gt; Vec&lt;EventDispatchResult&gt;</code>: delivers a host event to every active WASM
+guest’s <code>on_event</code> export through the activation engine’s live-guest
+dispatcher.</li>
+<li><code>Methods::Events::EmitEvent(&lt;Event&gt;, &lt;Payload&gt;) -&gt; Vec&lt;EventDispatchResult&gt;</code>: delivers an event to the extensions that
+subscribed through the API bridge.</li>
+<li><code>Methods::Events::InvokeProviderCallback(&lt;Provider&gt;, &lt;ID&gt;, &lt;Callback&gt;, &lt;Args&gt;) -&gt; Result&lt;Option&lt;Value&gt;&gt;</code>: routes a provider callback to the
+registering extension’s guest through the API bridge’s registration table.</li>
+<li><code>Methods::Events::DispatchMountainProviderRequest(&lt;Method&gt;, &lt;Args&gt;) -&gt; Result&lt;Option&lt;Value&gt;&gt;</code>: maps a Mountain <code>$provide*</code>/<code>$prepare*</code>/
+<code>$resolve*</code>/<code>$release*</code> reverse request to the provider registration
+built-in and forwards it through <code>InvokeProviderCallback</code>.</li>
+<li><code>MUST</code> never override the limits of a runtime passed to <code>WithRuntime</code>.</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li><code>HostStats::api_calls</code> is the API bridge’s <code>total_calls</code> and
+<code>uptime_seconds</code> is whole seconds since the host was constructed;
+<code>total_activation_time_ms</code> is copied from the extension manager’s stats.</li>
+<li><code>ActivateAll</code> wraps a failed <code>ActivationResult</code>’s string error in a fresh
+<code>anyhow::Error</code>, so only the <code>Err</code> path preserves a typed
+<code>ActivationError</code>.</li>
+<li><code>shutdown</code> runs every cleanup step (deactivate, close transport, WASM
+shutdown) and returns the first error after logging each.</li>
+<li>Host events are emitted only for the five <code>workspace.fs.*</code> mutating
+built-ins and only after the bridge answered <code>success: true</code>; their
+payload is <code>{ files: [&lt;uri&gt;] }</code> (or <code>{ files: [{ oldUri, newUri }] }</code> for
+rename), not the full workbench event object, and no <code>waitUntil</code> work is
+supported. Other host events still have no caller.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Contract</code>: <code>HostState</code>, <code>HostStats</code>.</li>
+<li><code>Drop</code>: the <code>Drop</code> impl.</li>
+<li><code>Methods</code>: <code>Accessors</code>, <code>API</code>, <code>Construction</code>, <code>Events</code>, <code>Lifecycle</code>.</li>
+<li><code>Test</code>: the host tests.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Contract/index.html" title="mod LibraryGrove::Host::Extension::ExtensionHost::Contract">Contract</a></dt><dd>Host::Extension::ExtensionHost::Contract: host state and stats</dd><dt><a class="mod" href="Drop/index.html" title="mod LibraryGrove::Host::Extension::ExtensionHost::Drop">Drop</a></dt><dd>Host::Extension::ExtensionHost::Drop: drop logging</dd><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::Host::Extension::ExtensionHost::Methods">Methods</a></dt><dd>Host::Extension::ExtensionHost::Methods: host methods by category</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::Host::Extension::ExtensionHost::Struct">Struct</a></dt><dd>Main extension host controller</dd></dl></section></div></main></body></html>

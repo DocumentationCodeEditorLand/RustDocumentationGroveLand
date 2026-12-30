@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["IsAPIVersionSupported","MaxVSCodeAPIVersion","MinVSCodeAPIVersion","Types","Utils","VSCode","VSCodeAPIVersion"]};

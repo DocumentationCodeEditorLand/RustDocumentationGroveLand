@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["RegisterColorProvider","RegisterDocumentDropEditProvider","RegisterDocumentFormattingEditProvider","RegisterDocumentLinkProvider","RegisterDocumentPasteEditProvider","RegisterDocumentRangeFormattingEditProvider","RegisterOnTypeFormattingEditProvider"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["ShowInputBox","ShowInputBoxWithOptions","ShowQuickPick","ShowQuickPickItems","ShowWorkspaceFolderPick"]};

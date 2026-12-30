@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["GetEventSubscriptions","IsEventMethod","IsProviderRegistration","RecordProviderRegistration","RecordSubscription","RemoveProviderRegistration","RemoveSubscription","SetEventDispatcher"]};

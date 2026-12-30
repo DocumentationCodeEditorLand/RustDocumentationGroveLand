@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["OnDidChangeActiveTerminal","OnDidChangeTerminalShellIntegration","OnDidChangeTerminalState","OnDidCloseTerminal","OnDidEndTerminalShellExecution","OnDidOpenTerminal","OnDidStartTerminalShellExecution"]};

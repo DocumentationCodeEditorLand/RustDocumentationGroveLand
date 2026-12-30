@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["AuthenticationNamespace","Environment","Extension","ExtensionNamespace","VSCodeAPI"]};

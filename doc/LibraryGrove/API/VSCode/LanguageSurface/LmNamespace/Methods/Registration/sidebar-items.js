@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["RegisterChatModelProvider","RegisterEmbeddingsProvider","RegisterIgnoredFileProvider","RegisterMCPServerDefinitionProvider","RegisterTool","RegisterToolDefinition"]};

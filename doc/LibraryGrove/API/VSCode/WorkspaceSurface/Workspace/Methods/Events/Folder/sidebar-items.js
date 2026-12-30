@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["OnDidChangeWorkspaceFolders","OnDidCreateFiles","OnDidDeleteFiles","OnDidGrantWorkspaceTrust","OnDidRenameFiles","OnWillCreateFiles","OnWillDeleteFiles","OnWillRenameFiles"]};

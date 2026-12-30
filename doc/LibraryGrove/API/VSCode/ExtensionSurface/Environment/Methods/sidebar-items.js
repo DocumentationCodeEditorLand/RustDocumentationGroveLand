@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["Capabilities","Clipboard","Construction","External","Identity","Platform","Transport"]};

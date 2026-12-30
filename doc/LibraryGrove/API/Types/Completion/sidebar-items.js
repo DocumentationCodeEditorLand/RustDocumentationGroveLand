@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["CompletionItem","CompletionItemDocumentation","CompletionItemDocumentationValue","CompletionItemKind"]};

@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="WASM::Bridge::EventDispatcher: host events and provider callbacks into guests"><title>LibraryGrove::WASM::Bridge::EventDispatcher - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="LibraryGrove" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module EventDispatcher</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../LibraryGrove/index.html">Library<wbr>Grove</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module Event<wbr>Dispatcher</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#wasmbridgeeventdispatcher-host-events-and-provider-callbacks-into-guests" title="WASM::Bridge::EventDispatcher: host events and provider callbacks into guests">WASM::Bridge::EventDispatcher: host events and provider callbacks into guests</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li><li><a href="#hierarchy" title="Hierarchy">Hierarchy</a></li></ul></li></ul><h3><a href="#modules">Module Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In Library<wbr>Grove::<wbr>WASM::<wbr>Bridge</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">LibraryGrove</a>::<wbr><a href="../../index.html">WASM</a>::<wbr><a href="../index.html">Bridge</a></div><h1>Module <span>Event<wbr>Dispatcher</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/LibraryGrove/WASM/Bridge/EventDispatcher.rs.html#1-103">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="wasmbridgeeventdispatcher-host-events-and-provider-callbacks-into-guests"><a class="doc-anchor" href="#wasmbridgeeventdispatcher-host-events-and-provider-callbacks-into-guests">§</a>WASM::Bridge::EventDispatcher: host events and provider callbacks into guests</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li><code>Struct</code>: owns the live <code>WASMInstance</code>s of activated extensions, keyed by
+extension id. <code>Methods::Registry::RegisterGuest(extension_id, guest)</code>
+stores or replaces one; <code>UnregisterGuest(extension_id)</code> drops it;
+<code>RegisteredExtensions()</code> lists the registered ids.</li>
+<li><code>Methods::Dispatch::DispatchEvent(extension_id, event, payload) -&gt; Result&lt;EventDispatchResult&gt;</code> writes the event name and JSON payload into
+guest memory through the guest’s <code>__grove_alloc</code>/<code>memory</code> exports and
+calls the guest’s <code>on_event</code> export as <code>(event_ptr: i32, event_len: i32, payload_ptr: i32, payload_len: i32) -&gt; i32</code>. A missing <code>on_event</code> export
+is reported as <code>delivered: false</code> with no error; a trap is reported in
+<code>error</code>.</li>
+<li><code>Methods::Dispatch::DispatchToAll(event, payload)</code> dispatches to every
+registered guest.</li>
+<li><code>Methods::Provider::CallGuest(extension_id, request) -&gt; Result&lt;Option&lt;Value&gt;&gt;</code> calls the guest’s <code>on_request</code> export as
+<code>(request_ptr: i32, request_len: i32) -&gt; i64</code>, where the i64 packs the
+response pointer in its high 32 bits and the response length in its low 32
+bits; <code>0</code> means “no response”. <code>CallProvider(extension_id, provider, id, callback, args)</code> wraps a provider callback request in that envelope.</li>
+<li><code>MUST</code> run guest calls on a blocking thread (<code>spawn_blocking</code>) so a
+long-running guest does not occupy a reactor worker, and <code>MUST</code> free
+buffers through <code>__grove_free(ptr, size)</code> when the guest exports it.</li>
+<li>Refuses a guest whose allocator/memory export is missing, a response
+pointer/length that does not fit <code>MaxTransferBytes</code>, and invalid JSON
+(mechanism: <code>Result</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Event delivery is fire-and-forget: the guest’s <code>i32</code> status is recorded in
+<code>EventDispatchResult::status</code>, not acted on.</li>
+<li>A guest that exports neither <code>on_event</code> nor <code>on_request</code> still registers;
+dispatch reports <code>delivered: false</code> and <code>CallGuest</code> returns <code>Ok(None)</code>.</li>
+<li>Provider callback invocation is host-driven; Mountain/Cocoon must route
+the callback to <code>CallProvider</code> for it to reach the guest.</li>
+<li>Buffers are allocated per dispatch; the guest is expected to copy data it
+keeps beyond the call.</li>
+<li>Nothing at this level: declaration file; each category owns its items’
+contracts.</li>
+</ul>
+<h3 id="hierarchy"><a class="doc-anchor" href="#hierarchy">§</a>Hierarchy</h3>
+<ul>
+<li><code>Constants</code>: <code>DefaultEventExport</code>, <code>DefaultRequestExport</code>.</li>
+<li><code>Default</code>: the <code>Default</code> impl.</li>
+<li><code>EventDispatchResult</code>: the delivery outcome struct.</li>
+<li><code>Methods</code>: <code>Construction</code>, <code>Dispatch</code>, <code>Provider</code>, <code>Registry</code>.</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Constants/index.html" title="mod LibraryGrove::WASM::Bridge::EventDispatcher::Constants">Constants</a></dt><dd>WASM::Bridge::EventDispatcher::Constants: default guest export names</dd><dt><a class="mod" href="Default/index.html" title="mod LibraryGrove::WASM::Bridge::EventDispatcher::Default">Default</a></dt><dd>WASM::Bridge::EventDispatcher::Default: default dispatcher</dd><dt><a class="mod" href="EventDispatchResult/index.html" title="mod LibraryGrove::WASM::Bridge::EventDispatcher::EventDispatchResult">Event<wbr>Dispatch<wbr>Result</a></dt><dd>WASM::Bridge::EventDispatcher::EventDispatchResult: event delivery outcome</dd><dt><a class="mod" href="Methods/index.html" title="mod LibraryGrove::WASM::Bridge::EventDispatcher::Methods">Methods</a></dt><dd>WASM::Bridge::EventDispatcher::Methods: dispatcher methods by category</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Struct.html" title="struct LibraryGrove::WASM::Bridge::EventDispatcher::Struct">Struct</a></dt><dd>Dispatches host events and provider callbacks into live WASM guests.</dd></dl></section></div></main></body></html>
