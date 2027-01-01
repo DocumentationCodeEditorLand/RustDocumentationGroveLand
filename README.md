@@ -1,4 +1,4 @@
-# [Grove][Grove] 🌳 - Rust documentation
+# [`Grove`][Grove] 🌳 - Rust documentation
 
 The generated `rustdoc` tree for the [`Grove`][Grove] 🌳 Element of
 [Land][Land] 🏞️, published as its API reference.
